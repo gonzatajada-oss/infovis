@@ -1,1 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preferencias de Ingredientes de Pizza por Género</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            total: '#334155',   // Slate 700
+                            male: '#2563eb',    // Blue 600
+                            female: '#e11d48',  // Rose 600
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
 
+    <!-- Contenedor Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Encabezado -->
+        <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold tracking-wide uppercase mb-3">
+                    <span>🍕 Análisis Gastronómico</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Preferencias de Ingredientes de Pizza por Género
+                </h1>
+                <p class="text-slate-500 mt-1 text-sm sm:text-base">
+                    Porcentaje de aprobación por ingrediente y análisis comparativo de brecha entre hombres y mujeres.
+                </p>
+            </div>
+            
+            <!-- Selector de Vista / Ordenamiento Global -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-400 uppercase px-2 py-1 hidden sm:inline">Ordenar por:</span>
+                <div class="grid grid-cols-2 sm:flex gap-1" id="sortControls">
+                    <button data-sort="total" class="sort-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow-sm">
+                        Total (%)
+                    </button>
+                    <button data-sort="male" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        Hombres (%)
+                    </button>
+                    <button data-sort="female" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        Mujeres (%)
+                    </button>
+                    <button data-sort="gap" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        Brecha de Género
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tarjetas KPI Destacadas -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
+            <!-- KPI 1: Top #1 General -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ingrediente #1 General</p>
+                        <h3 class="text-xl font-bold text-slate-900 mt-1">Champiñones <span class="text-sm font-normal text-slate-400">(Mushrooms)</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl">
+                        🍄
+                    </div>
+                </div>
+                <div class="mt-4 flex items-baseline gap-3">
+                    <span class="text-3xl font-extrabold text-slate-800">65%</span>
+                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                        H: 63% · M: 68%
+                    </span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Mayor Brecha Masculina -->
+            <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Mayor Preferencia Masculina</p>
+                        <h3 class="text-xl font-bold text-slate-900 mt-1">Carne de Res <span class="text-sm font-normal text-slate-400">(Beef)</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                        🥩
+                    </div>
+                </div>
+                <div class="mt-4 flex items-baseline gap-3">
+                    <span class="text-3xl font-extrabold text-blue-600">+21 pts</span>
+                    <span class="text-xs font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+                        Hombres 47% vs Mujeres 26%
+                    </span>
+                </div>
+            </div>
+
+            <!-- KPI 3: Mayor Brecha Femenina -->
+            <div class="bg-white rounded-2xl p-5 border border-rose-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">Mayor Preferencia Femenina</p>
+                        <h3 class="text-xl font-bold text-slate-900 mt-1">Espinaca <span class="text-sm font-normal text-slate-400">(Spinach)</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                        🥬
+                    </div>
+                </div>
+                <div class="mt-4 flex items-baseline gap-3">
+                    <span class="text-3xl font-extrabold text-rose-600">+12 pts</span>
+                    <span class="text-xs font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">
+                        Mujeres 32% vs Hombres 20%
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid Principal de Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Gráfico 1: Barras Horizontales Comparativas (7 columnas en desktop) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Porcentaje de Preferencia por Grupo</h2>
+                        <p class="text-xs text-slate-500">Haz clic en las series para activar o desactivar su visualización</p>
+                    </div>
+                    
+                    <!-- Toggles de Series Interactivos -->
+                    <div class="flex flex-wrap items-center gap-2" id="seriesToggles">
+                        <button data-dataset="0" class="series-toggle active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-800 text-white transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                            Total
+                        </button>
+                        <button data-dataset="1" class="series-toggle active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-200 bg-blue-600 text-white transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-200"></span>
+                            Hombres
+                        </button>
+                        <button data-dataset="2" class="series-toggle active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-600 text-white transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-200"></span>
+                            Mujeres
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenedor del Canvas con altura controlada para 19 items -->
+                <div class="relative w-full h-[760px]">
+                    <canvas id="mainComparisonChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico 2: Gráfico Divergente de Brecha de Género (5 columnas en desktop) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-slate-900">Brecha de Género (Puntos Porcentuales)</h2>
+                    <p class="text-xs text-slate-500">Diferencia neta: <span class="text-rose-600 font-semibold">← Más Mujeres</span> | <span class="text-blue-600 font-semibold">Más Hombres →</span></p>
+                </div>
+
+                <!-- Leyenda Visual Rápida -->
+                <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs">
+                    <div class="flex items-center gap-2 text-rose-700 font-medium">
+                        <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>
+                        <span>Sesgo Femenino (-)</span>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 text-blue-700 font-medium">
+                        <span>Sesgo Masculino (+)</span>
+                        <span class="w-3 h-3 rounded bg-blue-600 inline-block"></span>
+                    </div>
+                </div>
+
+                <!-- Contenedor del Canvas Divergente -->
+                <div class="relative w-full h-[760px]">
+                    <canvas id="genderGapChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tabla de Resumen Rápido / Insights -->
+        <section class="mt-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Tabla Detallada de Resultados</h3>
+                    <p class="text-xs text-slate-500">Valores exactos en porcentaje y diferencia calculada (Hombres - Mujeres)</p>
+                </div>
+                <input type="text" id="searchInput" placeholder="Buscar ingrediente..." class="px-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full sm:w-64">
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-6 font-semibold">Ingrediente</th>
+                            <th class="py-3 px-4 font-semibold text-right">Total</th>
+                            <th class="py-3 px-4 font-semibold text-right text-blue-600">Hombres</th>
+                            <th class="py-3 px-4 font-semibold text-right text-rose-600">Mujeres</th>
+                            <th class="py-3 px-6 font-semibold text-right">Brecha (H - M)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Filas generadas dinámicamente por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Dataset completo con traducciones al español y nombres originales
+        const rawData = [
+            { en: "Mushrooms", es: "Champiñones", total: 65, male: 63, female: 68 },
+            { en: "Onion", es: "Cebolla", total: 62, male: 62, female: 63 },
+            { en: "Ham", es: "Jamón", total: 61, male: 66, female: 56 },
+            { en: "Peppers", es: "Pimientos", total: 60, male: 63, female: 57 },
+            { en: "Chicken", es: "Pollo", total: 56, male: 60, female: 52 },
+            { en: "Pepperoni", es: "Pepperoni", total: 56, male: 66, female: 46 },
+            { en: "Tomato", es: "Tomate", total: 51, male: 49, female: 54 },
+            { en: "Bacon", es: "Tocino / Bacon", total: 49, male: 56, female: 43 },
+            { en: "Pineapple", es: "Piña / Ananá", total: 42, male: 40, female: 44 },
+            { en: "Sweetcorn", es: "Maíz dulce / Choclo", total: 42, male: 38, female: 46 },
+            { en: "Beef", es: "Carne de res", total: 36, male: 47, female: 26 },
+            { en: "Olives", es: "Aceitunas", total: 33, male: 33, female: 32 },
+            { en: "Chillies", es: "Chiles / Ajíes", total: 31, male: 42, female: 22 },
+            { en: "Jalapenos", es: "Jalapeños", total: 30, male: 39, female: 21 },
+            { en: "Spinach", es: "Espinaca", total: 26, male: 20, female: 32 },
+            { en: "Pork", es: "Cerdo", total: 25, male: 34, female: 17 },
+            { en: "Tuna", es: "Atún", total: 22, male: 23, female: 21 },
+            { en: "Anchovies", es: "Anchoas", total: 18, male: 21, female: 15 },
+            { en: "Something else", es: "Otro ingrediente", total: 11, male: 12, female: 10 }
+        ].map(item => ({
+            ...item,
+            label: `${item.es} (${item.en})`,
+            gap: item.male - item.female // Positivo = mayor en hombres, Negativo = mayor en mujeres
+        }));
+
+        let currentSort = 'total';
+        let currentData = [...rawData];
+        let mainChart = null;
+        let gapChart = null;
+
+        // Configuración global de Chart.js
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // Función para ordenar los datos
+        function sortDataset(criteria) {
+            currentSort = criteria;
+            currentData = [...rawData].sort((a, b) => {
+                if (criteria === 'total') return b.total - a.total || b.male - a.male;
+                if (criteria === 'male') return b.male - a.male || b.total - a.total;
+                if (criteria === 'female') return b.female - a.female || b.total - a.total;
+                if (criteria === 'gap') return b.gap - a.gap; // De mayor sesgo masculino a mayor sesgo femenino
+                return 0;
+            });
+        }
+
+        // Inicializar Gráfico Principal (Barras Agrupadas Horizontales)
+        function initMainChart() {
+            const ctx = document.getElementById('mainComparisonChart').getContext('2d');
+            
+            mainChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: currentData.map(d => d.label),
+                    datasets: [
+                        {
+                            label: 'Total',
+                            data: currentData.map(d => d.total),
+                            backgroundColor: '#334155',
+                            hoverBackgroundColor: '#1e293b',
+                            borderRadius: 4,
+                            barPercentage: 0.85,
+                            categoryPercentage: 0.82
+                        },
+                        {
+                            label: 'Hombres',
+                            data: currentData.map(d => d.male),
+                            backgroundColor: '#2563eb',
+                            hoverBackgroundColor: '#1d4ed8',
+                            borderRadius: 4,
+                            barPercentage: 0.85,
+                            categoryPercentage: 0.82
+                        },
+                        {
+                            label: 'Mujeres',
+                            data: currentData.map(d => d.female),
+                            backgroundColor: '#e11d48',
+                            hoverBackgroundColor: '#be123c',
+                            borderRadius: 4,
+                            barPercentage: 0.85,
+                            categoryPercentage: 0.82
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // Usamos botones personalizados arriba
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 13, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: ${context.parsed.x}%`;
+                                },
+                                afterBody: function(tooltipItems) {
+                                    const idx = tooltipItems[0].dataIndex;
+                                    const item = currentData[idx];
+                                    const sign = item.gap > 0 ? '+' : '';
+                                    const leader = item.gap > 0 ? 'Hombres' : (item.gap < 0 ? 'Mujeres' : 'Empate');
+                                    return `\nBrecha H vs M: ${sign}${item.gap} pts (${leader})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 75,
+                            grid: {
+                                color: '#f1f5f9',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                callback: value => value + '%',
+                                font: { size: 11 }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#1e293b',
+                                font: { size: 11.5, weight: '500' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar Gráfico Divergente de Brecha de Género
+        function initGapChart() {
+            const ctx = document.getElementById('genderGapChart').getContext('2d');
+
+            gapChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: currentData.map(d => d.es),
+                    datasets: [
+                        {
+                            label: 'Diferencia (Hombres - Mujeres)',
+                            data: currentData.map(d => d.gap),
+                            backgroundColor: currentData.map(d => d.gap >= 0 ? '#2563eb' : '#e11d48'),
+                            hoverBackgroundColor: currentData.map(d => d.gap >= 0 ? '#1d4ed8' : '#be123c'),
+                            borderRadius: 5,
+                            barThickness: 16
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 13, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                title: function(items) {
+                                    return currentData[items[0].dataIndex].label;
+                                },
+                                label: function(context) {
+                                    const val = context.parsed.x;
+                                    if (val > 0) return ` +${val} pts a favor de Hombres`;
+                                    if (val < 0) return ` +${Math.abs(val)} pts a favor de Mujeres`;
+                                    return ' 0 pts (Sin diferencia)';
+                                },
+                                afterLabel: function(context) {
+                                    const item = currentData[context.dataIndex];
+                                    return ` Hombres: ${item.male}% | Mujeres: ${item.female}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: -20,
+                            max: 25,
+                            grid: {
+                                color: (ctx) => ctx.tick.value === 0 ? '#94a3b8' : '#f1f5f9',
+                                lineWidth: (ctx) => ctx.tick.value === 0 ? 2 : 1,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                stepSize: 10,
+                                callback: value => (value > 0 ? `+${value}` : value),
+                                font: { size: 11 }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#334155',
+                                font: { size: 11.5, weight: '500' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Actualizar ambos gráficos tras reordenar
+        function updateCharts() {
+            // Actualizar Gráfico Principal
+            mainChart.data.labels = currentData.map(d => d.label);
+            mainChart.data.datasets[0].data = currentData.map(d => d.total);
+            mainChart.data.datasets[1].data = currentData.map(d => d.male);
+            mainChart.data.datasets[2].data = currentData.map(d => d.female);
+            mainChart.update();
+
+            // Actualizar Gráfico Divergente
+            gapChart.data.labels = currentData.map(d => d.es);
+            gapChart.data.datasets[0].data = currentData.map(d => d.gap);
+            gapChart.data.datasets[0].backgroundColor = currentData.map(d => d.gap >= 0 ? '#2563eb' : '#e11d48');
+            gapChart.data.datasets[0].hoverBackgroundColor = currentData.map(d => d.gap >= 0 ? '#1d4ed8' : '#be123c');
+            gapChart.update();
+
+            // Actualizar Tabla
+            renderTable(document.getElementById('searchInput').value);
+        }
+
+        // Renderizar tabla inferior
+        function renderTable(filterText = '') {
+            const tbody = document.getElementById('dataTableBody');
+            const query = filterText.toLowerCase().trim();
+            
+            const filtered = currentData.filter(item => 
+                item.es.toLowerCase().includes(query) || 
+                item.en.toLowerCase().includes(query)
+            );
+
+            tbody.innerHTML = filtered.map(item => {
+                let badgeClass = 'bg-slate-100 text-slate-600';
+                let gapText = '0 pts';
+                
+                if (item.gap > 0) {
+                    badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200/60';
+                    gapText = `+${item.gap} pts H`;
+                } else if (item.gap < 0) {
+                    badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200/60';
+                    gapText = `+${Math.abs(item.gap)} pts M`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="py-3 px-6 font-medium text-slate-900">
+                            ${item.es} <span class="text-slate-400 font-normal text-xs ml-1">${item.en}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-700">${item.total}%</td>
+                        <td class="py-3 px-4 text-right font-medium text-blue-600">${item.male}%</td>
+                        <td class="py-3 px-4 text-right font-medium text-rose-600">${item.female}%</td>
+                        <td class="py-3 px-6 text-right">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">
+                                ${gapText}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Eventos de los botones de ordenamiento
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sort-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-slate-800', 'text-white', 'shadow-sm');
+                    b.classList.add('text-slate-600', 'hover:bg-slate-100');
+                });
+                btn.classList.add('active', 'bg-slate-800', 'text-white', 'shadow-sm');
+                btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+                sortDataset(btn.dataset.sort);
+                updateCharts();
+            });
+        });
+
+        // Eventos para activar/desactivar series en el gráfico principal
+        document.querySelectorAll('.series-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const datasetIndex = parseInt(btn.dataset.dataset, 10);
+                const isVisible = mainChart.isDatasetVisible(datasetIndex);
+                
+                // Evitar ocultar todas las series a la vez
+                const visibleCount = [0, 1, 2].filter(i => mainChart.isDatasetVisible(i)).length;
+                if (isVisible && visibleCount <= 1) return;
+
+                mainChart.setDatasetVisibility(datasetIndex, !isVisible);
+                mainChart.update();
+
+                // Actualizar estilos del botón
+                if (!isVisible) {
+                    btn.classList.remove('opacity-40', 'bg-white', 'text-slate-600');
+                    if (datasetIndex === 0) btn.classList.add('bg-slate-800', 'text-white');
+                    if (datasetIndex === 1) btn.classList.add('bg-blue-600', 'text-white');
+                    if (datasetIndex === 2) btn.classList.add('bg-rose-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-40', 'bg-white', 'text-slate-600');
+                    btn.classList.remove('bg-slate-800', 'bg-blue-600', 'bg-rose-600', 'text-white');
+                }
+            });
+        });
+
+        // Evento de búsqueda en tabla
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderTable(e.target.value);
+        });
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            sortDataset('total');
+            initMainChart();
+            initGapChart();
+            renderTable();
+        });
+    </script>
+</body>
+</html>
